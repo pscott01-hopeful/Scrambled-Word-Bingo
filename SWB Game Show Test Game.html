@@ -2391,8 +2391,8 @@ function checkPatterns(isFaithMove=false){
    const primary=moveAwards.slice().sort((a,b)=>b.priority-a.priority)[0];
    const achievementPoints=moveAwards.reduce((sum,a)=>sum+a.points,0);
    const displayPoints=achievementPoints+(isFaithMove?20:0);
-   if(isFaithMove)closeFaith();
-   showAchievement(primary.title,displayPoints?`+${displayPoints} pts`:"",primary.sound,Math.max(...moveAwards.map(a=>a.confetti)));
+   const announce=()=>showAchievement(primary.title,displayPoints?`+${displayPoints} pts`:"",primary.sound,Math.max(...moveAwards.map(a=>a.confetti)));
+   if(isFaithMove)afterFaithMessage(announce);else announce();
  }
 }
 function celebrate(text,type){setMessage(text,"good");beep(type)}
@@ -2430,8 +2430,10 @@ function finish(isFaithMove=false,moveAwards=[]){
  const priorPoints=moveAwards.reduce((sum,a)=>sum+a.points,0);
  const finishPoints=coverAward + ((playMode!=="family" && perfect)?250:0);
  const displayPoints=priorPoints+finishPoints+(isFaithMove?20:0);
- if(isFaithMove)closeFaith();
+ const announceFinish=()=>{
  showAchievement(playMode==="family"?"COVER ALL!":(perfect?"PERFECT GAME!":"COVER ALL!"),`+${displayPoints} pts`,playMode==="family"?"cover":(perfect?"perfect":"cover"),120);
+ setTimeout(()=>document.getElementById("summaryModal").classList.add("show"),2700);
+ };
 
  if(playMode==="solo")saveSoloStats({score,seconds,newBest,perfect});
  const grid=document.getElementById("summaryGrid");grid.innerHTML="";
@@ -2446,7 +2448,7 @@ function finish(isFaithMove=false,moveAwards=[]){
    vals.push(["Personal Best",timerEnabled&&newBest?"Yes":"No"]);
  }
  vals.forEach(([a,b])=>{const d=document.createElement("div");d.innerHTML=`<b>${a}</b><br>${b}`;grid.appendChild(d)});
- setTimeout(()=>document.getElementById("summaryModal").classList.add("show"),2700);
+ if(isFaithMove)afterFaithMessage(announceFinish);else announceFinish();
  setMessage("Cover All complete!","good");
 }
 function getSoloStats(){
@@ -12005,3 +12007,21 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
 })();
 </script>
 <!-- SWB_V6_HINT_TOGGLE_FIX_END -->
+
+<script id="swb-faith-first-fix">
+let pendingFaithAchievement=null;
+function afterFaithMessage(callback){
+ if(document.getElementById("faithModal").classList.contains("show"))pendingFaithAchievement=callback;
+ else callback();
+}
+(function(){
+ const priorClose=closeFaith;
+ closeFaith=function(){
+   const callback=pendingFaithAchievement;
+   pendingFaithAchievement=null;
+   priorClose.apply(this,arguments);
+   if(callback)callback();
+ };
+ document.getElementById("faithContinue").onclick=()=>closeFaith();
+})();
+</script>
