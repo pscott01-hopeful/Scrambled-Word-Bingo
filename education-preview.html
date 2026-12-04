@@ -8604,7 +8604,7 @@ window.SWB_HINT_AUDIT={
 
  function showChoice(){
    if(modal) modal.classList.remove('show');
-   if(choice) choice.classList.add('show');
+   setPlayStyle('type');
  }
  function openHow(manual){
    howOpenedManually=!!manual;
@@ -8614,7 +8614,7 @@ window.SWB_HINT_AUDIT={
  function closeHow(){
    if(modal) modal.classList.remove('show');
    try{localStorage.setItem(HOW_SEEN_KEY,'1');}catch(_){ }
-   if(!howOpenedManually) showChoice();
+   if(!howOpenedManually) setPlayStyle('type');
    howOpenedManually=false;
  }
  function setPlayStyle(style){
@@ -8623,7 +8623,7 @@ window.SWB_HINT_AUDIT={
    if(choice) choice.classList.remove('show');
    if(badge){
      badge.textContent=style==='voice'?'🎤 Voice Play Selected':'⌨️ Type Answer Play Selected';
-     badge.classList.add('show');
+     badge.classList.remove('show');
    }
    document.dispatchEvent(new CustomEvent('swb:playstylechange',{detail:{style:style}}));
 
@@ -8643,7 +8643,7 @@ window.SWB_HINT_AUDIT={
 
  if(openBtn) openBtn.addEventListener('click',function(){openHow(true)});
  if(startBtn) startBtn.addEventListener('click',closeHow);
- if(voiceBtn) voiceBtn.addEventListener('click',function(){setPlayStyle('voice')});
+ if(voiceBtn) voiceBtn.disabled=true;
  if(typeBtn) typeBtn.addEventListener('click',function(){setPlayStyle('type')});
  if(modal) modal.addEventListener('click',function(e){if(e.target===modal) closeHow()});
  document.addEventListener('keydown',function(e){
@@ -8653,8 +8653,8 @@ window.SWB_HINT_AUDIT={
  let seen=false;
  try{seen=localStorage.getItem(HOW_SEEN_KEY)==='1';}catch(_){ }
  setTimeout(function(){
-   if(seen) showChoice();
-   else openHow(false);
+   setPlayStyle('type');
+   if(!seen) openHow(false);
  },350);
 })();
 </script>
@@ -9241,7 +9241,7 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
   refresh();
 })();
 </script>
-<style>#dailyMode,#swbVoicePlayV90,#swbVoiceAnswerV102,#swbToggleVoiceV1,#swbToggleTypeV1,#swbShareBarV32,[id*="GetMore"],[id*="getMore"]{display:none!important}#eduTeacher{margin:8px;padding:10px;border:1px solid #7ba5db;border-radius:8px;background:#fff;color:#17345c}#eduTeacher input,#eduTeacher textarea,#eduTeacher select{max-width:100%;color:#17345c;background:white}#eduTeacher textarea{width:100%;min-height:100px}#eduTeacher button{margin:4px;padding:8px}#eduTeacher label{display:block}@media print{#eduTeacher{display:none!important}}</style><script id="education-custom-v1">
+<style>#swbPlayChoiceV90,#swbPlayStyleBadgeV90,.voiceHelpV90,#dailyMode,#swbVoicePlayV90,#swbVoiceAnswerV102,#swbToggleVoiceV1,#swbToggleTypeV1,#swbShareBarV32,[id*="GetMore"],[id*="getMore"]{display:none!important}#eduTeacher{margin:8px;padding:10px;border:1px solid #7ba5db;border-radius:8px;background:#fff;color:#17345c}#eduTeacher input,#eduTeacher textarea,#eduTeacher select{max-width:100%;color:#17345c;background:white}#eduTeacher textarea{width:100%;min-height:100px}#eduTeacher button{margin:4px;padding:8px}#eduTeacher label{display:block}@media print{#eduTeacher{display:none!important}}</style><script id="education-custom-v1">
 (function(){
 const allowed=new Set(['General Words','Positive Words','School','Word Length','Animals','Colors','Geography','Food & Treats','Leadership','Custom Boards']);
 const validBoard=n=>!/candy|chips|cookies|dessert|dog names|bible|christmas|easter|halloween|thanksgiving|valentine|family reunion/i.test(n);
