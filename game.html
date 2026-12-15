@@ -4161,6 +4161,7 @@ button#submit:not(:disabled):hover {
 <script id="desktop-right-actions-visible-js-v2">
 (function(){
   function install(){
+    if (!window.matchMedia("(min-width: 901px) and (pointer: fine)").matches) return true;
     if(document.getElementById("desktopRightActionsV2"))return true;
 
     const right=document.querySelector(".arcade-right");
@@ -4206,7 +4207,13 @@ button#submit:not(:disabled):hover {
     wrap.appendChild(row);
 
     /* Exact desktop order: Timer/Relaxed, actions, Sound, Print, Hint */
-    right.insertBefore(wrap,sound);
+    if (right.contains(sound)) {
+      let anchor = sound;
+      while (anchor.parentNode !== right) anchor = anchor.parentNode;
+      right.insertBefore(wrap, anchor);
+    } else {
+      right.appendChild(wrap);
+    }
     return true;
   }
 
