@@ -2563,7 +2563,14 @@ document.getElementById("sound").onclick=async()=>{
 
  }
 };
-document.getElementById("print").onclick=()=>{buildPrintPacket();window.print()};
+document.getElementById("print").onclick=()=>{
+  buildPrintPacket();
+  if(window.SWBPrint && typeof window.SWBPrint.printBoard === "function"){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>window.SWBPrint.printBoard()));
+  }else{
+    window.print();
+  }
+};
 themeEl.addEventListener("change",()=>{
   if(playMode==="daily"){setMessage("Daily Puzzle is locked. A new puzzle will be available tomorrow.","bad");return;}
   populateBoards(themeEl.value);
@@ -6941,7 +6948,10 @@ window.SWB_HINT_AUDIT={
           window.__familyRevealedTiles instanceof Set &&
           window.__familyRevealedTiles.has(i);
 
-        if(isFree(tile) || isSolved(tile) || (familyActive ? familyRevealed : revealed.has(i))){
+        // An active Solo tile must stay uncovered during elapsed-time updates and hint playback.
+        const soloSelected = typeof playMode !== "undefined" && playMode === "solo" && typeof selected !== "undefined" && selected === i;
+        if(soloSelected) revealed.add(i);
+        if(isFree(tile) || isSolved(tile) || soloSelected || (familyActive ? familyRevealed : revealed.has(i))){
           tile.querySelectorAll(".swb-cover-v12,.family-tile-cover,.family-45-expired-cover-v23").forEach(el=>el.remove());
           return;
         }
@@ -7142,6 +7152,7 @@ window.SWB_HINT_AUDIT={
     syncMenu:syncThemeAndBoard,
     coverTile:function(i){
       try{
+        if(typeof playMode !== "undefined" && playMode === "solo" && typeof selected !== "undefined" && selected === Number(i)) return;
         revealed.delete(Number(i));
         if(window.__familyRevealedTiles instanceof Set){
           window.__familyRevealedTiles.delete(Number(i));
@@ -7551,7 +7562,9 @@ window.SWB_HINT_AUDIT={
     /* Re-render the board, then force a physical cover onto this tile. */
     try{ render(); }catch(e){}
 
+    const expiredItem = board[i];
     setTimeout(function(){
+      if(!isFamily() || board[i] !== expiredItem || isSolved(i) || selected === i) return;
       ensureRevealSet();
       window.__familyRevealedTiles.delete(i);
 
@@ -10888,9 +10901,13 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
     if(correct){
       setStatus('Correct! Say your next tile or tap one.',true);
     }else{
-      if(playMode!=='family')clearSelectedAfterWrong(tileIndex);
-      else coverWrongTile(tileIndex);
-      setStatus('Not correct. The tile is covered again. Say that tile or another tile.',true);
+      if(playMode==='family'){
+        coverWrongTile(tileIndex);
+        setStatus('Not correct. The tile is covered again. Say that tile or another tile.',true);
+      }else{
+        awaitingAnswer=tileReady();
+        setStatus('Not quite. Try again or request a hint.',true);
+      }
     }
   }
   function buildRecognition(){
