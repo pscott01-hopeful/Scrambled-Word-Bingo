@@ -11280,23 +11280,35 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
     var n=item?Number(item.hintIndex||0):0;
     return item&&n>=1&&n<=5&&Array.isArray(item.hints)?String(item.hints[n-1]||'').trim():'';
   }
+  function nativeAudio(){return window.SWBAudio&&typeof window.SWBAudio.speakHint==='function';}
+  function browserAudio(){return window.speechSynthesis&&window.SpeechSynthesisUtterance;}
   var speechSequence=0;
   var speechFallback=null;
+  var nativeFinish=null;
+  window.swbSpeechFinished=function(){if(nativeFinish)nativeFinish();};
   window.swbSpeakHintText=function(text){
     var phrase=String(text||'').trim();
-    if(!phrase||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
+    if(!phrase||(!nativeAudio()&&!browserAudio()))return false;
     var sequence=++speechSequence;
-    var microphone=window.SWBHintSpeechMicrophone;
+    var microphone=nativeAudio()?null:window.SWBHintSpeechMicrophone;
+    nativeFinish=null;
     if(speechFallback){clearTimeout(speechFallback);speechFallback=null;}
     // Stop speech recognition BEFORE playing the spoken hint, preventing
     // the game's microphone from treating its own voice as a wrong answer.
     if(microphone)microphone.begin();
     function finish(){
       if(sequence!==speechSequence)return;
+      nativeFinish=null;
       if(speechFallback){clearTimeout(speechFallback);speechFallback=null;}
       if(microphone)microphone.end();
     }
     try{
+      if(nativeAudio()){
+        nativeFinish=finish;
+        speechFallback=setTimeout(finish,Math.max(5000,phrase.length*115+3000));
+        window.SWBAudio.speakHint(phrase);
+        return true;
+      }
       window.speechSynthesis.cancel();
       var utterance=new SpeechSynthesisUtterance(phrase);
       utterance.lang='en-US';
@@ -11311,7 +11323,7 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
       return true;
     }catch(e){finish();return false;}
   };
-  function refresh(){readButton.disabled=!(latestText()&&window.speechSynthesis&&window.SpeechSynthesisUtterance);}
+  function refresh(){readButton.disabled=!(latestText()&&(nativeAudio()||browserAudio()));}
   window.swbReadCurrentHintAloud=function(){
     refresh();
     if(readButton.disabled)return false;
