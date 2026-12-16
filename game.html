@@ -11303,11 +11303,11 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
   var speechFallback=null;
   var nativeFinish=null;
   window.swbSpeechFinished=function(){if(nativeFinish)nativeFinish();};
-  window.swbSpeakHintText=function(text){
+  window.swbSpeakHintText=function(text,onFinished,guardNativeMic){
     var phrase=String(text||'').trim();
     if(!phrase||(!nativeAudio()&&!browserAudio()))return false;
     var sequence=++speechSequence;
-    var microphone=nativeAudio()?null:window.SWBHintSpeechMicrophone;
+    var microphone=nativeAudio()&&!guardNativeMic?null:window.SWBHintSpeechMicrophone;
     nativeFinish=null;
     if(speechFallback){clearTimeout(speechFallback);speechFallback=null;}
     // Stop speech recognition BEFORE playing the spoken hint, preventing
@@ -11318,6 +11318,7 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
       nativeFinish=null;
       if(speechFallback){clearTimeout(speechFallback);speechFallback=null;}
       if(microphone)microphone.end();
+      if(typeof onFinished==='function')onFinished();
     }
     try{
       if(nativeAudio()){
@@ -11413,10 +11414,25 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
  // Use microphone-safe speech, with feminine English voice when installed on device.
  const oldHintSpeech=window.swbSpeakHintText;
  if(typeof oldHintSpeech==='function'){
-  window.swbSpeakHintText=function(words){return oldHintSpeech(words);};
+  window.swbSpeakHintText=function(){return oldHintSpeech.apply(this,arguments);};
  }
+ let nativeFaithPlaying=false;
  function speak(words,kind){
-  if(muted||!soundOn||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+  if(muted||!soundOn)return;
+  if(kind==='faith'&&window.SWBAudio&&typeof window.SWBAudio.speakHint==='function'){
+   if(nativeFaithPlaying)return;
+   activeKind=kind;
+   nativeFaithPlaying=true;
+   clearTimeout(faithTimer);
+   window.swbSpeakHintText(words,function(){
+    nativeFaithPlaying=false;
+    if(document.getElementById('faithModal').classList.contains('show')){
+     clearTimeout(faithTimer);faithTimer=setTimeout(closeFaith,1500);
+    }
+   },true);
+   return;
+  }
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
   activeKind=kind;
   try{
    // Pause game microphone during playback, so speech cannot be mistaken for an answer.
@@ -11488,7 +11504,7 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
  const replay=document.getElementById('faithReplayVoice');
  if(replay)replay.addEventListener('click',function(e){e.stopPropagation();const msg=document.getElementById('faithMessage');if(msg){clearTimeout(faithTimer);faithTimer=setTimeout(closeFaith,15000);speak(msg.textContent,'faith');}});
  const oldCloseFaith=closeFaith;
- closeFaith=function(){if(activeKind==='faith'&&window.speechSynthesis)window.speechSynthesis.cancel();activeKind='';oldCloseFaith();};
+ closeFaith=function(){if(nativeFaithPlaying)return;if(activeKind==='faith'&&window.speechSynthesis)window.speechSynthesis.cancel();activeKind='';oldCloseFaith();};
  // Some browsers load their speech voice list asynchronously.
  if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',preferredVoice);
 })();
@@ -11590,9 +11606,10 @@ function afterFaithMessage(callback){
 (function(){
  const priorClose=closeFaith;
  closeFaith=function(){
+   priorClose.apply(this,arguments);
+   if(document.getElementById("faithModal").classList.contains("show"))return;
    const callback=pendingFaithAchievement;
    pendingFaithAchievement=null;
-   priorClose.apply(this,arguments);
    if(callback)callback();
  };
  document.getElementById("faithContinue").onclick=()=>closeFaith();
