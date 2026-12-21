@@ -2521,7 +2521,7 @@ function buildPrintPacket(){
      : item.hints;
    return `<div class="hint-entry"><strong>${index+1}. ${escapeHtml(item.scramble)}</strong><ol>${cleanHints.map(h=>`<li>${escapeHtml(h)}</li>`).join("")}</ol></div>`;
  });
- const header=()=>`<img class="print-logo" src="${logo}" alt="Scrambled Word Bingo logo"><h1 class="print-theme">${escapeHtml(theme)}</h1><h2 class="print-title">${escapeHtml(title)}</h2>`;
+ const header=()=>`<img class="print-logo" src="${logo}" alt="Scrambled Word Bingo logo"><h1 class="print-theme">${escapeHtml(theme)}</h1>${String(theme).trim().toLowerCase()===String(title).trim().toLowerCase()?"":`<h2 class="print-title">${escapeHtml(title)}</h2>`}`;
  const hintPages=[];
  for(let start=0;start<hintEntries.length;start+=12){
    const pageNo=Math.floor(start/12)+1;
@@ -11739,5 +11739,41 @@ function afterFaithMessage(callback){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place);else place();
  desktop.addEventListener('change',place);
  window.addEventListener('load',place);
+})();
+</script>
+
+<style id="swb-print-letter-pagination-fix">
+@media print {
+ @page { size:letter portrait; margin:.4in; }
+ html,body { margin:0!important; padding:0!important; }
+ #printPacket { width:100%!important; max-width:7.7in!important; margin:0!important; padding:0!important; }
+ #printPacket > .print-page { box-sizing:border-box!important; min-height:0!important; height:auto!important; max-height:none!important; padding:.03in .04in .12in!important; margin:0!important; break-after:auto!important; page-break-after:auto!important; }
+ #printPacket > .player-page, #printPacket > .answer-page { break-inside:avoid!important; page-break-inside:avoid!important; }
+ #printPacket .print-board { width:100%!important; height:7.7in!important; }
+ #printPacket .print-logo { max-height:.65in!important; object-fit:contain!important; }
+ #printPacket .print-footer { position:static!important; margin:.08in 0 0!important; }
+ #printPacket .hints-page .print-hints { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; grid-template-rows:none!important; grid-auto-rows:auto!important; align-items:start!important; gap:.05in .12in!important; font-size:9.5pt!important; line-height:1.12!important; }
+ #printPacket .hint-entry { break-inside:avoid!important; page-break-inside:avoid!important; padding:3px 5px!important; }
+ #printPacket .print-word-one-line { white-space:nowrap!important; overflow-wrap:normal!important; font-size:var(--swb-print-fit,14pt)!important; }
+ #printPacket .print-tile { white-space:nowrap!important; }
+}
+</style>
+<script id="swb-print-word-width-fix">
+(function(){
+ function fit(){
+  const ctx=document.createElement('canvas').getContext('2d');
+  if(!ctx)return;
+  document.querySelectorAll('#printPacket .print-word-one-line').forEach(function(span){
+   const tile=span.parentElement;
+   const cs=getComputedStyle(tile);
+   const available=tile.clientWidth>0?Math.min(125,tile.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-6):125;
+   ctx.font='900 18px Arial, Helvetica, sans-serif';
+   const width=ctx.measureText(span.textContent.toUpperCase()).width;
+   span.style.setProperty('--swb-print-fit',Math.max(1,Math.min(18,18*Math.max(1,available)/Math.max(1,width)))+'px');
+  });
+ }
+ window.addEventListener('beforeprint',fit);
+ const packet=document.getElementById('printPacket');
+ if(packet)new MutationObserver(fit).observe(packet,{childList:true,subtree:true});
 })();
 </script>
