@@ -2526,7 +2526,7 @@ function buildPrintPacket(){
  for(let start=0;start<hintEntries.length;start+=12){
    const pageNo=Math.floor(start/12)+1;
    const totalPages=Math.ceil(hintEntries.length/12);
-   hintPages.push(`<section class="print-page hints-page">${header()}<div class="answer-label">Hints${totalPages>1?` — Page ${pageNo} of ${totalPages}`:""}</div><div class="print-hints">${hintEntries.slice(start,start+12).join("")}</div><div class="print-footer">Scrambled Word Bingo™ &nbsp; | &nbsp; © Pamela Scott – Speak Positivity, LLC</div></section>`);
+   hintPages.push(`<section class="print-page hints-page">${header()}<div class="print-hint-credit">Scrambled Word Bingo™ &nbsp; | &nbsp; © Pamela Scott – Speak Positivity, LLC</div><div class="answer-label">Hints${totalPages>1?` — Page ${pageNo} of ${totalPages}`:""}</div><div class="print-hints">${hintEntries.slice(start,start+12).join("")}</div></section>`);
  }
  packet.innerHTML=`
  <section class="print-page player-page">${header()}<div class="print-bingo-letters"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div><div class="print-board">${makePrintBoard(false)}</div><div class="print-lines"><span>Name: __________________________</span><span>Date: ______________</span></div><div class="print-footer">Scrambled Word Bingo™ &nbsp; | &nbsp; © Pamela Scott – Speak Positivity, LLC</div></section>
@@ -11806,4 +11806,11 @@ function afterFaithMessage(callback){
  #printPacket > .hints-page .print-footer {position:absolute!important;bottom:.02in!important;left:0!important;right:0!important;margin:0!important;font-size:7pt!important;line-height:1!important;}
  #printPacket > .print-page::before,#printPacket > .print-page::after {display:none!important;}
 }
-</style>
+</style><style id="swb-print-credit-header">@media print {
+html,body {color-scheme:light!important; background:white!important; background-image:none!important;}
+body > #printPacket {margin:0!important;padding:0!important;width:100%!important;max-width:100%!important;overflow:visible!important;}
+#printPacket > .hints-page {padding:0 .08in .04in!important;}
+#printPacket .print-hint-credit {text-align:center;font:7pt Arial,sans-serif;color:#444;margin:0 0 2px;}
+#printPacket > .hints-page .print-hints {column-gap:.12in!important;line-height:1.06!important;}
+#printPacket > .print-page {border:0!important;outline:0!important;background:white!important;}
+}</style>
