@@ -11777,3 +11777,19 @@ function afterFaithMessage(callback){
  if(packet)new MutationObserver(fit).observe(packet,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="swb-print-final-flow">
+@media print {
+ @page {size:letter portrait!important;margin:.35in!important;}
+ html,body {width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:white!important;overflow:visible!important;}
+ body::before,body::after,html::before,html::after,#printPacket::before,#printPacket::after {display:none!important;}
+ #printPacket {width:100%!important;max-width:none!important;box-sizing:border-box!important;border:0!important;box-shadow:none!important;background:white!important;}
+ #printPacket > .print-page {width:100%!important;min-height:0!important;border:0!important;box-shadow:none!important;background:white!important;}
+ #printPacket .hints-page .print-hints {display:block!important;columns:2!important;column-gap:.12in!important;column-fill:balance!important;font-size:9pt!important;line-height:1.08!important;}
+ #printPacket .hints-page .hint-entry {display:inline-block!important;vertical-align:top!important;width:100%!important;margin:0 0 .035in!important;padding:3px 5px!important;break-inside:avoid!important;page-break-inside:avoid!important;}
+ #printPacket .hints-page .print-logo {max-height:.48in!important;}
+ #printPacket .hints-page .answer-label {margin:.025in 0 .04in!important;}
+ #printPacket .hints-page .hint-entry strong {font-size:9.5pt!important;}
+ #printPacket .hints-page .print-footer {margin:.04in 0 0!important;}
+}
+</style>
