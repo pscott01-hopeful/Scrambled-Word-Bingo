@@ -11793,3 +11793,17 @@ function afterFaithMessage(callback){
  #printPacket .hints-page .print-footer {margin:.04in 0 0!important;}
 }
 </style>
+
+<style id="swb-print-footer-isolation">
+@media print {
+ body > :not(#printPacket) {display:none!important;}
+ html,body,#printPacket {background:#fff!important;background-image:none!important;outline:0!important;filter:none!important;}
+ #printPacket > .print-page {background:#fff!important;background-image:none!important;outline:0!important;box-shadow:none!important;max-height:none!important;min-height:0!important;}
+ #printPacket > .hints-page {padding:0 .08in .23in!important;position:relative!important;break-inside:avoid!important;page-break-inside:avoid!important;}
+ #printPacket > .hints-page .print-hints {margin:0!important;line-height:1.08!important;}
+ #printPacket > .hints-page .hint-entry {padding:2px 4px!important;margin:0 0 2px!important;}
+ #printPacket > .hints-page .hint-entry ol {margin:1px 0 0 14px!important;}
+ #printPacket > .hints-page .print-footer {position:absolute!important;bottom:.02in!important;left:0!important;right:0!important;margin:0!important;font-size:7pt!important;line-height:1!important;}
+ #printPacket > .print-page::before,#printPacket > .print-page::after {display:none!important;}
+}
+</style>
