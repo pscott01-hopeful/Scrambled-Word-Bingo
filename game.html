@@ -2697,6 +2697,22 @@ summaryObserver.observe(document.getElementById("summaryModal"),{attributes:true
     const span=tile.querySelector(".tile-text");
     if(!span)return;
 
+    if(tile.matches(".solved,.faith-solved")){
+      const cs=getComputedStyle(tile);
+      const available=Math.max(1,tile.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-4);
+      span.style.setProperty("white-space","nowrap","important");
+      span.style.setProperty("letter-spacing","0px","important");
+      const ctx=document.createElement("canvas").getContext("2d");
+      const font=getComputedStyle(span);
+      let size=Math.min(MAX_FONT,parseFloat(cs.fontSize)||MAX_FONT);
+      if(ctx){
+        ctx.font=font.fontStyle+" "+font.fontWeight+" "+size+"px "+font.fontFamily;
+        const width=ctx.measureText(span.textContent).width;
+        if(width>available)size=Math.floor(size*available/width*10)/10;
+      }
+      span.style.setProperty("font-size",Math.max(1,size)+"px","important");
+      return;
+    }
     const available=Math.max(12,tile.clientWidth-16);
     span.style.whiteSpace="nowrap";
     span.style.letterSpacing="0px";
@@ -2908,7 +2924,7 @@ summaryObserver.observe(document.getElementById("summaryModal"),{attributes:true
   }
   function fitAll(){
     fitOne(document.getElementById('selectedDisplay'),6);
-    document.querySelectorAll('.tile-text').forEach(el=>fitOne(el,6));
+    document.querySelectorAll('.tile-text').forEach(el=>{if(!el.closest('.tile.solved,.tile.faith-solved'))fitOne(el,6);});
     document.querySelectorAll('.print-tile').forEach(el=>fitOne(el,5));
   }
   function fitAppToViewport(){
