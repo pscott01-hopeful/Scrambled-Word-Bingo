@@ -2696,7 +2696,22 @@ summaryObserver.observe(document.getElementById("summaryModal"),{attributes:true
     if(!tile || tile.classList.contains("free"))return;
     const span=tile.querySelector(".tile-text");
     if(!span)return;
-
+    if(matchMedia('screen and (max-width:640px)').matches){
+      const cs=getComputedStyle(tile), fs=getComputedStyle(span);
+      const available=Math.max(1,tile.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2);
+      const ctx=document.createElement('canvas').getContext('2d');
+      let size=18;
+      ctx.font=fs.fontWeight+' '+size+'px '+fs.fontFamily;
+      const width=ctx.measureText(span.textContent.trim()).width;
+      if(width>available)size=Math.floor(size*available/width*10)/10;
+      span.style.setProperty('font-size',size+'px','important');
+      span.style.setProperty('width','auto','important');
+      span.style.setProperty('white-space','nowrap','important');
+      span.style.setProperty('transform','none','important');
+      return;
+    }
+    span.style.removeProperty('width');
+    span.style.removeProperty('font-size');
     if(tile.matches(".solved,.faith-solved")){
       const cs=getComputedStyle(tile);
       const available=Math.max(1,tile.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)-4);
@@ -2915,7 +2930,9 @@ summaryObserver.observe(document.getElementById("summaryModal"),{attributes:true
 (function(){
   function fitOne(el,minPx){
     if(!el || !el.textContent.trim() || el.clientWidth<=0) return;
-    const natural=parseFloat(el.dataset.naturalFont || getComputedStyle(el).fontSize) || 24;
+    if(matchMedia('screen and (max-width:640px)').matches && el.matches('.tile-text')) return;
+    const mobile=matchMedia('screen and (max-width:640px)').matches;
+    const natural=mobile && el.matches('.tile-text') ? Math.min(19,Math.max(14,innerWidth*.045)) : mobile && el.id==='selectedDisplay' ? Math.min(36,Math.max(27,innerWidth*.078)) : parseFloat(el.dataset.naturalFont || getComputedStyle(el).fontSize) || 24;
     el.dataset.naturalFont=String(natural);
     el.style.fontSize=natural+'px';
     let size=natural;
@@ -3577,16 +3594,17 @@ summaryObserver.observe(document.getElementById("summaryModal"),{attributes:true
       R.statsRow.append(R.scoreStat,R.timeStat,R.solvedStat);
 
       /* Best Time / Theme / Category */
-      R.statsRow.append(R.bestStat,R.themeSel,R.categoryStat);
+      R.statsRow.append(R.bestStat,R.categoryStat);
 
       /* Board full width */
-      R.boardRow.appendChild(R.boardSel);
+      R.boardRow.append(R.themeSel,R.boardSel);
 
       /* Sound / Print bottom */
       R.bottomRow.append(R.sound,R.printBtn);
 
     }else{
       /* Restore exact post-arcade tablet/laptop positions. */
+      R.lower.insertBefore(R.boardRow,R.bottomRow);
       restore(R.timerOn,R.a.timerOn);
       restore(R.timerOff,R.a.timerOff);
       restore(R.newGame,R.a.newGame);
@@ -11195,7 +11213,7 @@ html[data-swb-play-style="voice"] .answer-row{grid-template-columns:minmax(180px
     const hs=Array.isArray(item.hints)?item.hints:[];
     let html='';
     for(let i=0;i<used;i++){
-      html+='<button type="button" class="swb-hint-line swb-hint-replay" data-hint-index="'+i+'" aria-label="Replay hint '+(i+1)+'"><strong>Hint '+(i+1)+'</strong>'+esc(hs[i]||'Hint unavailable for this word.')+'</button>';
+      html+='<button type="button" class="swb-hint-line swb-hint-replay" data-hint-index="'+i+'" aria-label="Replay hint '+(i+1)+'"><strong>Hint '+(i+1)+'</strong><span class="swb-hint-body">'+esc(hs[i]||'Hint unavailable for this word.')+'</span></button>';
     }
     hintTextNode.innerHTML=html;
     hintMetaNode.textContent='Hint '+used+' of 5';
@@ -11813,4 +11831,16 @@ body > #printPacket {margin:0!important;padding:0!important;width:100%!important
 #printPacket .print-hint-credit {text-align:center;font:7pt Arial,sans-serif;color:#444;margin:0 0 2px;}
 #printPacket > .hints-page .print-hints {column-gap:.12in!important;line-height:1.06!important;}
 #printPacket > .print-page {border:0!important;outline:0!important;background:white!important;}
-}</style>
+}</style><style>@media screen and (max-width:640px){.answer-row #phoneBoardV9{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-column:1/-1!important;gap:4px!important;margin:0 0 3px!important;width:100%!important}.answer-row #phoneBoardV9 .theme-selector{min-width:0!important;width:100%!important;box-sizing:border-box!important}.answer-row #phoneBoardV9 select{min-width:0!important;max-width:100%!important}}</style><script>(function(){const mq=matchMedia('(max-width:640px)');function place(){if(!mq.matches)return;const row=document.getElementById('phoneBoardV9'),method=document.getElementById('swbAnswerMethodToggleV1');if(row&&method&&method.nextElementSibling!==row)method.after(row);}let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;place();});}new MutationObserver(schedule).observe(document.querySelector('.app'),{childList:true,subtree:true});mq.addEventListener('change',schedule);window.addEventListener('load',schedule);schedule();})();</script><style id="mobile-inline-answer-submit">@media screen and (max-width:640px){html body .app .arcade-center .answer-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(68px,24%)!important;align-items:end!important;column-gap:5px!important}.answer-row > :not(.answer-wrap):not(#submit){grid-column:1/-1!important}.answer-row > .answer-wrap{grid-column:1!important;min-width:0!important;width:100%!important;margin:0!important}.answer-row > .answer-wrap #answer{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important}.answer-row > #submit{grid-column:2!important;align-self:end!important;width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important}html[data-swb-play-style="voice"] .answer-row > .answer-wrap,html[data-swb-play-style="voice"] .answer-row > #submit{display:none!important}}</style><style id="mobile-readable-button-fonts">@media screen and (max-width:640px){html body .app button.btn,html body .app #phoneLowerControlsV9 button,html body .app #swbCompactFooter button{font-size:clamp(11px,3.15vw,14px)!important;line-height:1.05!important}html body .app #boardViewControlV12 button,html body .app #swbAnswerMethodToggleV1 button{font-size:clamp(12px,3.35vw,14px)!important;line-height:1.05!important}html body .app #phoneBoardV9 select{font-size:clamp(12px,3.35vw,14px)!important}html body .app #phoneBoardV9 label{font-size:12px!important}html body .app .answer-row #answer{font-size:14px!important}html body .app .answer-row #submit{font-size:14px!important}}</style><style id="mobile-readable-game-text">@media screen and (max-width:640px){
+#bingoColumnHeaders span{font-size:clamp(14px,4.1vw,19px)!important;font-weight:900!important}
+#board .tile{font-size:clamp(13px,3.8vw,18px)!important}
+#board .tile .family-tile-cover{font-size:clamp(13px,3.8vw,18px)!important}
+#board .tile.free .tile-text{font-size:clamp(13px,3.8vw,18px)!important}
+#board .tile.solved .tile-text,#board .tile.faith-solved .tile-text{font-size:clamp(11px,3.1vw,15px)!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.05!important}
+#boardViewControlV12 .label,#gameTagline,.arcade-center #gameTagline,.answer-row label,#message,.arcade-center #message{font-size:clamp(12px,3.4vw,15px)!important;line-height:1.15!important}
+#phoneBoardV9 .theme-selector{display:flex!important;align-items:center!important;gap:4px!important;padding-inline:5px!important}
+#phoneBoardV9 .theme-selector label{flex:0 0 auto!important;width:auto!important;font-size:12px!important;margin:0!important}
+#phoneBoardV9 .theme-selector select{flex:1 1 0!important;width:0!important;min-width:0!important;padding-left:2px!important;font-size:clamp(12px,3.4vw,15px)!important}
+#phoneStatsV9 .stat b,#phoneStatsV9 .stat span,#hintMeta,#hintText,#phoneHintV9 .panel h3,#familyScores,#currentPlayer{font-size:clamp(12px,3.4vw,15px)!important;line-height:1.15!important}
+#selectedDisplay{font-size:clamp(20px,5.8vw,28px)}
+}</style><style id="mobile-feature-font-v9">@media screen and (max-width:640px){html body .app #phoneTimerV9 button,html body .app #phoneActionsV9 button{font-size:clamp(12px,3.5vw,15px)!important;letter-spacing:-.2px!important;line-height:1!important;padding-inline:2px!important}html body .app #phoneModesV9 button{font-size:clamp(12px,3.55vw,15px)!important;line-height:1!important;padding-inline:2px!important}html body .app #phoneHintV9 button,html body .app #swbCompactFooter button,html body .app #phoneBottomV9 button{font-size:clamp(12px,3.6vw,15px)!important;line-height:1.05!important;padding-inline:3px!important}html body .app #boardViewControlV12 button,html body .app #swbAnswerMethodToggleV1 button{font-size:clamp(13px,3.65vw,15px)!important;line-height:1.05!important;padding-inline:7px!important}html body .app #phoneBoardV9 select{font-size:clamp(13px,3.6vw,15px)!important}html body .app #phoneBoardV9 label{font-size:13px!important}}</style><script>(function(){const mq=matchMedia('screen and (max-width:640px)');const sel='#phoneTimerV9 button,#phoneActionsV9 button,#phoneModesV9 button,#phoneHintV9 button,#swbCompactFooter button,#phoneBottomV9 button,#boardViewControlV12 button,#swbAnswerMethodToggleV1 button';const ctx=document.createElement('canvas').getContext('2d');function fit(){if(!mq.matches)return;document.querySelectorAll(sel).forEach(b=>{if(!b.clientWidth)return;b.style.removeProperty('font-size');const c=getComputedStyle(b),w=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-3;let n=parseFloat(c.fontSize);ctx.font=c.fontWeight+' '+n+'px '+c.fontFamily;const m=ctx.measureText(b.textContent.trim()).width;if(m>w)b.style.setProperty('font-size',Math.max(10,Math.floor(n*w/m*10)/10)+'px','important');});}window.addEventListener('load',fit);window.addEventListener('resize',fit);mq.addEventListener('change',()=>{if(!mq.matches)document.querySelectorAll(sel).forEach(b=>b.style.removeProperty('font-size'));else fit();});setTimeout(fit,400);})();</script><style id="mobile-selected-and-cover-v10">@media screen and (max-width:640px){html body .app #selectedDisplay{font-size:clamp(27px,7.8vw,36px)!important;line-height:1!important}html body .app #board .tile .swb-cover-v12,html body .app #board .tile .family-tile-cover,html body .app #board .tile .family-45-expired-cover-v23{font-size:clamp(19px,5.4vw,25px)!important;font-weight:900!important}}</style><script>(function(){const e=document.getElementById('selectedDisplay'),mq=matchMedia('screen and (max-width:640px)'),ctx=document.createElement('canvas').getContext('2d');function fit(){if(!mq.matches){e.style.removeProperty('font-size');return;}const c=getComputedStyle(e),w=e.clientWidth-12;let n=Math.min(36,Math.max(27,innerWidth*.078));ctx.font=c.fontWeight+' '+n+'px '+c.fontFamily;const m=ctx.measureText(e.textContent.trim()).width;if(m>w&&w>0)n=Math.floor(n*w/m);e.style.setProperty('font-size',n+'px','important');}new MutationObserver(()=>requestAnimationFrame(fit)).observe(e,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',fit);window.addEventListener('load',fit);fit();})();</script><style id="mobile-hint-readability-v11">@media screen and (max-width:640px){html body .app #hintText,html body .app #hintText .swb-hint-line,html body .app #hintText .swb-hint-line *{font-size:clamp(15px,4.2vw,18px)!important;line-height:1.25!important;color:#10295b!important;font-weight:600!important}html body .app #hintText .swb-hint-line{background:#eef4ff!important;padding:6px 7px!important;overflow-wrap:break-word!important}html body .app #hintText{height:auto!important;max-height:none!important;overflow:visible!important}html body .app #hintMeta{font-size:14px!important}}</style><style id="mobile-hint-font-v12">@media screen and (max-width:640px){html body .app #phoneHintV9 #hintText button.swb-hint-line.swb-hint-replay,html body .app #hintText button.swb-hint-line.swb-hint-replay{font-size:20px!important;line-height:1.35!important;font-weight:600!important;color:#10295b!important;background:#eef4ff!important;white-space:normal!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;overflow-wrap:break-word!important;text-align:left!important}html body .app #hintText button.swb-hint-line.swb-hint-replay strong{font-size:20px!important;line-height:1.25!important}html body .app #hintText.swb-hint-history{font-size:20px!important;line-height:1.35!important;height:auto!important;max-height:none!important;overflow:visible!important}}</style><style id="mobile-hint-v13">@media screen and (max-width:640px){html body .app #hintText button.swb-hint-line.swb-hint-replay{font-size:24px!important;line-height:1.3!important;min-width:0!important;height:auto!important;max-height:none!important}html body .app #hintText .swb-hint-body{font-size:24px!important;line-height:1.3!important;display:block!important;color:#10295b!important;white-space:normal!important;overflow-wrap:anywhere!important}html body .app #hintText .swb-hint-line strong{font-size:20px!important}}</style>
